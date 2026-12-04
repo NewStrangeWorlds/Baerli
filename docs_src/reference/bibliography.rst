@@ -36,6 +36,8 @@ Methods and reference codes
 * Plass, G. N., Kattawar, G. W. & Catchings, F. E. 1973, Appl. Opt. 12, 314; Hansen, J. E. 1971,
   J. Atmos. Sci. 28, 1400; Wiscombe, W. J. 1977, J. Atmos. Sci. 34, 1408: the matrix-operator
   (adding-doubling) method and the delta-M scaling implemented by AddingDoublingRT.
+* Toon, O. B., McKay, C. P., Ackerman, T. P. & Santhanam, K. 1989, J. Geophys. Res. 94, 16287:
+  the two-stream solution and the two-stream source function technique of the ``toon`` solver.
 * Grimm, S. L. & Heng, K. 2015, ApJ 808, 182; Grimm, S. L. et al. 2021, ApJS 253, 30: HELIOS-k,
   the opacity calculator whose output format Bärli reads.
 * Helling, Ch. & Jørgensen, U. G. 1998, A&A 337, 477: the composite-Planck covering distribution

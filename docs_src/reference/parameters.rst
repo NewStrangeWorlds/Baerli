@@ -169,6 +169,8 @@ Radiative transfer
      - ``nb_streams = 4`` (total; 4, 6, 8, 10, 12, 14, 16, 32, 64)
    * - ``adding_doubling`` (``ad``)
      - ``nb_streams = 2`` (per hemisphere, at least 2)
+   * - ``toon``
+     - ``nb_streams = 2`` (angles per hemisphere of the thermal formal solution, at least 1)
 
 Stellar spectrum
 ----------------

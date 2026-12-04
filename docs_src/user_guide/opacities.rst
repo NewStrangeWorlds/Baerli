@@ -72,12 +72,19 @@ output, one directory per species:
        Out_00000_42000_00050_n766.bin
        ...
 
-``filelist.dat`` starts with the species mass in amu (``18.0105646837``), optionally followed by
-the token ``log`` if the binary files store :math:`\log_{10}` of the cross section (``0 log`` for
-the CIA tables), and then one line per :math:`(p, T)` point: ``pressure [bar]  temperature [K]
-file name``. Each binary file is a headerless array of little-endian 32-bit floats, one value per
-point of the **native wavenumber grid**, in cm\ :sup:`2` g\ :sup:`-1` (converted to cm\ :sup:`2`
-per molecule with the mass) or, for CIA with mass 0, in cm\ :sup:`5` as stored.
+The first line of ``filelist.dat`` is a header, followed by one line per :math:`(p, T)` point:
+``pressure [bar]  temperature [K]  file name``. The header holds
+
+* the **species mass** in amu. It is only used as a unit conversion: a positive mass states that
+  the files are in cm\ :sup:`2` g\ :sup:`-1` (the HELIOS-k and DACE convention) and converts them
+  to cm\ :sup:`2` per molecule. If the files are already in cm\ :sup:`2` per molecule, or in
+  cm\ :sup:`5` for the CIA tables, the mass **must be 0**, otherwise the data are scaled a second
+  time.
+* optionally the token ``log``, if the files store :math:`\log_{10}` of the cross section.
+
+For example ``18.0105646837`` for a HELIOS-k water table and ``0 log`` for the CIA tables. Each
+binary file is a headerless array of little-endian 32-bit floats, one value per point of the
+**native wavenumber grid**.
 
 The native grid is the HELIOS-k grid from 0 to 90000 cm\ :sup:`-1` in steps of 0.01 cm\ :sup:`-1`
 unless a ``wavenumber_file`` is given to the spectral grid factories (:doc:`spectral_grid`). The
@@ -85,9 +92,60 @@ cross-section files must be laid out on exactly that grid; a shorter file is pad
 negligible values. Outside the tabulated pressure and temperature range the nearest tabulated
 point is used (no extrapolation), so the tables should cover the model's :math:`(p, T)` domain.
 
-The repository does not include opacity data. The examples use a HELIOS-k tree with ExoMol and
-HITRAN line lists under ``Molecules/``, the HITRAN CIA tables under ``CIA/`` and the Allard alkali
-profiles under ``Alkali_Allard/``.
+Obtaining the data
+------------------
+
+The repository does not include opacity data. The tables come from two sources:
+
+* **Atoms, ions and molecules**: the `DACE opacity database
+  <https://dace.unige.ch/opacityDatabase/>`_ provides HELIOS-k cross sections for the ExoMol,
+  HITRAN, HITEMP and Kurucz line lists in the binary format described above, in
+  cm\ :sup:`2` g\ :sup:`-1`. The DACE downloads do not contain a ``filelist.dat``; the script
+  ``tools/create_filelist.py`` creates it for each species folder (see below).
+* **Collision-induced absorption and alkalis**: the H\ :sub:`2`-H\ :sub:`2`,
+  H\ :sub:`2`-He and H-He CIA tables and the Na and K cross sections with the Allard resonance
+  line wings are not part of DACE. They are available, including their ``filelist.dat``, as a
+  Zenodo archive (about 20 GB, `doi:10.5281/zenodo.24825646
+  <https://doi.org/10.5281/zenodo.24825646>`_).
+
+The examples assume that everything is unpacked below one ``opacity_path``, with the DACE species
+under ``Molecules/``, the CIA tables under ``CIA/`` and the alkali profiles under
+``Alkali_Allard/``.
+
+Creating the file lists
+^^^^^^^^^^^^^^^^^^^^^^^
+
+``tools/create_filelist.py`` writes the ``filelist.dat`` of folders that follow the HELIOS-k
+naming convention of DACE. Given a folder of species folders, it processes all of them:
+
+.. code-block:: bash
+
+   python tools/create_filelist.py /data/opacities/Molecules
+
+The pressure and temperature of each file are read from its name
+(``Out_00000_42000_01500_n766.bin`` is 1500 K and :math:`10^{-7.67}` bar), and the species mass
+from the folder name: the isotopologue for molecules (``1H2-16O__POKAZATEL_e2b``), the atomic
+number and charge for atoms and ions (``Kurucz_2601e2``). The masses are taken from the
+``pyteomics`` package (``pip install pyteomics``). Folders that already have a ``filelist.dat``
+are left alone, and folders whose name cannot be interpreted are reported and skipped.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Option
+     - Meaning
+   * - ``--mass M``
+     - Use this mass in the header instead of the one derived from the folder name. ``--mass 0``
+       for files that are in cm\ :sup:`2` per molecule.
+   * - ``--log``
+     - Add the ``log`` token: the files store :math:`\log_{10}` of the cross section.
+   * - ``--extension EXT``
+     - Extension of the cross-section files, ``.bin`` by default.
+   * - ``--overwrite``
+     - Replace an existing ``filelist.dat``.
+   * - ``--dry-run``
+     - Report what would be written without writing.
 
 Built-in data
 -------------

@@ -71,7 +71,7 @@ types, and every type accepts only its own named parameters:
      - ``default``, ``none``
      - :doc:`../user_guide/clouds`
    * - ``radiative_transfer``
-     - ``disort``, ``adding_doubling``
+     - ``disort``, ``adding_doubling``, ``toon``
      - :doc:`../user_guide/radiative_transfer`
    * - ``convection``
      - ``mlt_dry``, ``mlt_moist``, ``dry``, ``moist``, ``none``

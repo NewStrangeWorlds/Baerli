@@ -2,8 +2,9 @@ Radiative transfer
 ==================
 
 Bärli computes the radiation field monochromatically at every point of the spectral grid with one
-of two plane-parallel multi-stream solvers, DISORT++ or AddingDoublingRT, and integrates the
-results over wavenumber. Both solvers return, besides the fluxes and the mean intensity, the
+of three plane-parallel solvers, the multi-stream solvers DISORT++ and AddingDoublingRT or the
+two-stream solver of Toon et al. (1989), and integrates the
+results over wavenumber. All solvers return, besides the fluxes and the mean intensity, the
 analytic derivatives of the radiation field with respect to the level temperatures that the Newton
 solvers need. The user-facing options are in :doc:`../user_guide/radiative_transfer`.
 
@@ -54,7 +55,7 @@ A layer with :math:`g_j > 0` uses a Henyey-Greenstein phase function with that a
 parameter (Legendre moments :math:`g^l`); a layer without cloud scattering uses the Rayleigh phase
 function. As soon as a layer contains cloud scattering, the whole layer scatters with the single
 Henyey-Greenstein function of the scattering-weighted :math:`g`. No delta-M scaling is requested
-from either library.
+from either library. The ``toon`` solver uses :math:`\omega_j` and :math:`g_j` directly.
 
 Boundary conditions
 ~~~~~~~~~~~~~~~~~~~
@@ -82,8 +83,8 @@ Boundary conditions
 For each spectral point the thermal source is switched on only if :math:`B_{\tilde\nu}(T_{\max})
 > 10^{-35}` in cgs units, which avoids underflow in the far ultraviolet of cold atmospheres.
 
-The two backends
-----------------
+The backends
+------------
 
 DISORT++
 ~~~~~~~~
@@ -108,6 +109,38 @@ absorption depth of 40.
 Both backends agree to the accuracy of their angular quadrature; the adding-doubling solver with
 two streams per hemisphere is the faster choice for terrestrial and gas-planet models with many
 spectral points, DISORT with four streams the reference for brown dwarfs.
+
+Toon two-stream
+~~~~~~~~~~~~~~~
+
+The ``toon`` solver is built into Bärli and follows Toon et al. (1989); the thermal part is a
+port of the solver of BeAR. Thermal and stellar radiation are solved separately and added.
+
+*Thermal radiation.* The two-stream equations are solved with the hemispheric-mean closure
+(:math:`\gamma_1 = 2 - \omega (1 + g)`, :math:`\gamma_2 = \omega (1 - g)`, :math:`\mu_1 = 1/2`)
+as the tridiagonal system of Eqs. 39 to 44 of Toon et al. Its solution only provides the
+scattering source function: the intensities follow from the formal solution along
+``nb_streams`` Gauss-Legendre angles per hemisphere (two-stream source function technique,
+Eqs. 55 and 56 with the coefficients of their Table 3), downward from the top and upward from
+the lower boundary, and are integrated at every level to the fluxes and the mean intensity.
+Without scattering this is the exact solution for a Planck function linear in the optical depth
+of each layer. At the diffusion lower boundary the upwelling intensity is the one of the lowest
+layer continued to infinite depth, :math:`I^\uparrow(\mu) = B(T_{\mathrm{bot}}) + (\mu + s)\,
+\dd B/\dd\tau` with :math:`s = \omega g / (\gamma_1 + \gamma_2)`, which reduces to the expression
+above without scattering. A Lambertian surface reflects the downward flux of the formal solution.
+
+*Stellar radiation.* The two-stream fluxes are used directly, with the quadrature closure
+(:math:`\mu_1 = 1/\sqrt{3}`), the particular solution of Eqs. 23 and 24 and delta scaling of
+the layer properties with the forward-scattering fraction :math:`f = g^2`. The mean intensity is
+:math:`(F_\uparrow + F_\downarrow)/(4\pi\mu_1)` plus the direct beam.
+
+*Jacobians.* At frozen opacity the thermal radiation field is linear in the Planck function of
+the levels. The temperature derivatives are therefore obtained from one additional solve per
+level with the already factorised two-stream system and are exact derivatives of the discrete
+solution.
+
+The two-stream treatment of scattering is an approximation; see
+:doc:`../user_guide/radiative_transfer` for its accuracy relative to the multi-stream solvers.
 
 Outputs
 -------

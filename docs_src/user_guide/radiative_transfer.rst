@@ -24,22 +24,34 @@ Radiative transfer solvers
      - AddingDoublingRT matrix-operator solver. ``nb_streams`` is the number of Gauss-Legendre
        quadrature points **per hemisphere** (at least 2; 2, 4, 8, 16 and 32 have specialised
        kernels).
+   * - ``toon``
+     - ``nb_streams = 2``
+     - Two-stream solver of Toon et al. (1989), ported from BeAR. Thermal radiation: two-stream
+       source function technique, with ``nb_streams`` Gauss-Legendre angles **per hemisphere**
+       for the formal solution (at least 1). Stellar radiation: two-stream fluxes.
 
-Short alias: ``ad`` for ``adding_doubling``. Both solvers provide the analytic temperature
-Jacobians the Newton solvers need, both handle thermal emission, a Lambertian surface and the
-diffusion lower boundary of a semi-infinite atmosphere, and both are parallel over the spectral
-points.
+Short alias: ``ad`` for ``adding_doubling``. All solvers provide the temperature Jacobians the
+Newton solvers need, all handle thermal emission, a Lambertian surface and the diffusion lower
+boundary of a semi-infinite atmosphere, and all are parallel over the spectral points.
 
 .. code-block:: python
 
    radiative_transfer=("disort", dict(nb_streams=4))            # brown dwarf reference
    radiative_transfer=("adding_doubling", dict(nb_streams=2))   # fast choice for planets
+   radiative_transfer=("toon", dict(nb_streams=2))              # two-stream approximation
 
 Choosing between them: with two streams per hemisphere the adding-doubling solver is the faster
 choice for terrestrial and gas-planet models at high spectral resolution; DISORT with four streams
 is the reference for self-luminous objects. The two agree to the accuracy of their angular
 quadrature, and the TOA flux error reported at convergence (about :math:`10^{-4}` of the
 transported flux for the adding-doubling solver) is the thin-layer accuracy floor of the backend.
+
+The ``toon`` solver treats scattering in the two-stream approximation. Without scattering its
+thermal radiation field is the exact formal solution and agrees with the multi-stream solvers to
+the accuracy of the angular quadrature. With scattering it is an approximation: for the cloudy
+brown dwarf of the examples (forward-scattering silicate cloud, optical depth 5) the emergent flux
+is 7 % below the DISORT result with 32 streams, and the reflected and transmitted stellar fluxes
+of scattering layers differ from the adding-doubling ones by up to about 10 %.
 
 Stellar spectra
 ---------------
