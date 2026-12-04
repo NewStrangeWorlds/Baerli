@@ -126,6 +126,7 @@ set(LIB_SRC
   src/transport_coeff/h_m.cpp
   src/radiative_transfer/discrete_ordinate.cpp
   src/radiative_transfer/adding_doubling.cpp
+  src/radiative_transfer/toon_source_function.cpp
   src/atmosphere/atmosphere.cpp
   src/atmosphere/eddy_diffusion.cpp
   src/chemistry/isoprofile_chemistry.cpp

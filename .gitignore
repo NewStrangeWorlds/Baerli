@@ -12,5 +12,8 @@ __pycache__/*
 
 prototyping/*
 
+ringberg/*
+brown_dwarf_sim/*
+
 _deps/*
 tests/__pycache__/*

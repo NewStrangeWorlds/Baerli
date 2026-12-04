@@ -25,15 +25,15 @@ opacity_species = [
 # --- Build the model ---
 
 grid = baerli.SpectralGrid.constant_resolution(
-    opacity_path, resolution=1000.0, wavelength_min=0.3, wavelength_max=100.0)
+    opacity_path, resolution=10000.0, wavelength_min=0.3, wavelength_max=100.0)
 
 model = baerli.BrownDwarf(
     grid,
-    effective_temperature=1000.0,      # K
+    effective_temperature=1200.0,      # K
     surface_gravity=10**4.5,           # cm/s^2
     radius=7.1492e9,                   # cm (~ 1 R_Jup)
     nb_grid_points=100,
-    boundary_pressures=[1e2, 1e-6],    # bar: bottom -> top
+    boundary_pressures=[3e2, 1e-5],    # bar: bottom -> top
     opacity_species=opacity_species,
     chemistry=[("equilibrium", dict(parameter_file="fastchem_parameters.dat",
                                     metallicity=1.0, c_to_o=0.5))],
