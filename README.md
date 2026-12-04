@@ -25,6 +25,28 @@ make -j
 This places the compiled core `_baerli*.so` inside the `baerli/` package directory, so
 `import baerli` works from the repository root (or with the repository root on `PYTHONPATH`).
 
+## Opacity data
+
+The repository does not include opacity data. The tabulated cross sections are read from one
+directory (the `opacity_path` of the spectral grid), with one folder per species:
+
+- **Atoms, ions and molecules**: the [DACE opacity database](https://dace.unige.ch/opacityDatabase/)
+  provides HELIOS-K cross sections in the binary format that Bärli reads.
+- **Collision-induced absorption and alkalis**: the H2-H2, H2-He and H-He CIA tables and the Na
+  and K cross sections with the Allard line wings are available as a Zenodo archive (about 20 GB,
+  [doi:10.5281/zenodo.24825646](https://doi.org/10.5281/zenodo.24825646)).
+
+Each species folder needs a `filelist.dat` that lists its files with their pressures and
+temperatures. The Zenodo archive already contains them; for the DACE downloads they are created
+with
+
+```sh
+python tools/create_filelist.py /data/opacities/Molecules
+```
+
+which reads the temperatures, pressures and species masses from the HELIOS-K file and folder
+names (requires the `pyteomics` package; see `--help` for data in other units).
+
 ## Configuring a model
 
 A model is configured with keyword arguments. Object-specific physical parameters (gravity,
